@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Petit Mignon VN</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app" aria-label="Petit Mignon visual novel prototype">
+      <section class="stage" id="stage">
+        <div class="bg-layer bg-layer-a is-active" id="bg-layer-a" aria-hidden="true"></div>
+        <div class="bg-layer bg-layer-b" id="bg-layer-b" aria-hidden="true"></div>
+        <div class="top-bar">
+          <div class="brand-card">
+            <p class="eyebrow">Petit Mignon Fan VN Prototype</p>
+            <h1>Petit Mignon</h1>
+          </div>
+          <div class="route-card" aria-label="Affection">
+            <p id="scene-title">Loading...</p>
+            <div class="status-panel">
+              <span id="aff-hyejin">Hyejin 0</span>
+              <span id="aff-leni">Leni 0</span>
+              <span id="aff-tia">Tia 0</span>
+              <span id="aff-vanya">Vanya 0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="character-row" aria-hidden="true">
+          <div class="standee hyejin"><img src="assets/characters/ch_hyejin_neutral_vn.png" alt="" /></div>
+          <div class="standee leni"><img src="assets/characters/ch_leni_neutral_vn.png" alt="" /></div>
+          <div class="standee tia"><img src="assets/characters/ch_tia_neutral_vn.png" alt="" /></div>
+          <div class="standee vanya"><img src="assets/characters/ch_vanya_neutral_vn.png" alt="" /></div>
+        </div>
+
+        <section class="textbox" id="textbox" aria-live="polite">
+          <div class="speaker-plate">
+            <div class="speaker" id="speaker">System</div>
+          </div>
+          <p class="dialogue" id="dialogue">Loading script...</p>
+          <div class="choices" id="choices"></div>
+          <div class="controls">
+            <button class="icon-button" id="back-button" type="button" aria-label="Previous line">&lsaquo;</button>
+            <button class="primary-button" id="next-button" type="button">NEXT</button>
+            <button class="ghost-button" id="save-button" type="button">SAVE</button>
+            <button class="ghost-button" id="load-button" type="button">LOAD</button>
+            <button class="ghost-button" id="log-button" type="button">LOG</button>
+            <button class="ghost-button" id="bgm-button" type="button" aria-pressed="true">BGM ON</button>
+          </div>
+        </section>
+      </section>
+      <audio id="bgm-audio" src="assets/audio/Minty%20Daylight.mp3" loop preload="auto"></audio>
+
+      <dialog class="log-dialog" id="log-dialog" aria-labelledby="log-title">
+        <div class="log-header">
+          <h2 id="log-title">Backlog</h2>
+          <button class="icon-button" id="log-close-button" type="button" aria-label="Close backlog">&times;</button>
+        </div>
+        <div class="log-list" id="log-list"></div>
+      </dialog>
+
+    </main>
+
+    <script src="app.js?v=20260523-player-ui"></script>
+  </body>
+</html>
