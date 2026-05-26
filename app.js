@@ -29,6 +29,31 @@ const BACKGROUNDS = {
   cafe_hall_evening: "assets/backgrounds/bg_cafe_evening.png",
   cafe_entrance_night: "assets/backgrounds/bg_cafe_night_entrance.png"
 };
+const MOBILE_BACKGROUNDS = {
+  scene_00_title: "assets/scenes/scene_00_title_mobile.png",
+  scene_01_morning_all: "assets/scenes/scene_01_morning_all_mobile.png",
+  scene_03_morning_break_all: "assets/scenes/scene_03_morning_break_all_mobile.png",
+  scene_morning_hyejin: "assets/scenes/scene_morning_hyejin_mobile.png",
+  scene_morning_leni: "assets/scenes/scene_morning_leni_mobile.png",
+  scene_morning_tia: "assets/scenes/scene_morning_tia_mobile.png",
+  scene_morning_vanya: "assets/scenes/scene_morning_vanya_mobile.png",
+  cg_ending_hyejin: "assets/scenes/cg_ending_hyejin_mobile.png",
+  cg_ending_leni: "assets/scenes/cg_ending_leni_mobile.png",
+  cg_ending_tia: "assets/scenes/cg_ending_tia_mobile.png",
+  cg_ending_vanya: "assets/scenes/cg_ending_vanya_mobile.png",
+  cg_normal_ending: "assets/scenes/cg_normal_ending_mobile.png",
+  cafe_entrance_morning: "assets/backgrounds/bg_cafe_morning_mobile.png",
+  cafe_counter_morning: "assets/backgrounds/bg_cafe_morning_mobile.png",
+  menu_shelf_morning: "assets/backgrounds/bg_cafe_open_mobile.png",
+  window_table_morning: "assets/backgrounds/bg_cafe_morning_mobile.png",
+  cafe_hall_open: "assets/backgrounds/bg_cafe_open_mobile.png",
+  cafe_hall_lunch: "assets/backgrounds/bg_cafe_lunch_mobile.png",
+  cafe_hall_afternoon: "assets/backgrounds/bg_cafe_afternoon_mobile.png",
+  cafe_window_afternoon: "assets/backgrounds/bg_cafe_window_mobile.png",
+  cafe_hall_evening: "assets/backgrounds/bg_cafe_evening_mobile.png",
+  cafe_entrance_night: "assets/backgrounds/bg_cafe_night_entrance_mobile.png"
+};
+const MOBILE_BACKGROUND_QUERY = window.matchMedia("(max-width: 520px)");
 const CHARACTER_NAMES = {
   hyejin: "혜진",
   leni: "레니",
@@ -76,7 +101,6 @@ const els = {
   dialogue: document.querySelector("#dialogue"),
   choices: document.querySelector("#choices"),
   next: document.querySelector("#next-button"),
-  back: document.querySelector("#back-button"),
   save: document.querySelector("#save-button"),
   load: document.querySelector("#load-button"),
   log: document.querySelector("#log-button"),
@@ -104,7 +128,6 @@ const game = {
   sceneMap: new Map(),
   scene: null,
   beatIndex: 0,
-  history: [],
   backlog: [],
   lastLogKey: "",
   activeBgLayer: "a",
@@ -129,7 +152,7 @@ async function init() {
   await preloadCharacterImages();
   resetState();
   bindEvents();
-  goToScene(game.data.meta.startScene, false);
+  goToScene(game.data.meta.startScene);
 }
 
 async function loadScriptData() {
@@ -154,7 +177,6 @@ async function preloadCharacterImages() {
 
 function resetState() {
   game.state = structuredClone(game.data.state);
-  game.history = [];
   game.backlog = [];
   game.lastLogKey = "";
 }
@@ -162,7 +184,6 @@ function resetState() {
 function bindEvents() {
   els.next.addEventListener("click", nextBeat);
   els.textbox.addEventListener("click", handleTextboxClick);
-  els.back.addEventListener("click", previousBeat);
   els.save.addEventListener("click", saveGame);
   els.load.addEventListener("click", loadGame);
   els.log.addEventListener("click", openBacklog);
@@ -173,6 +194,12 @@ function bindEvents() {
   els.bgmButton.addEventListener("click", toggleBgm);
   document.addEventListener("pointerdown", startBgmAfterGesture, { once: true });
   document.addEventListener("keydown", startBgmAfterGesture, { once: true });
+  MOBILE_BACKGROUND_QUERY.addEventListener("change", () => {
+    if (game.scene) {
+      game.currentBackgroundUrl = "";
+      render();
+    }
+  });
   updateBgmButton();
 }
 
@@ -220,15 +247,11 @@ function updateBgmButton() {
   els.bgmButton.setAttribute("aria-pressed", String(game.bgmEnabled));
 }
 
-function goToScene(sceneId, pushHistory = true) {
+function goToScene(sceneId) {
   const scene = game.sceneMap.get(sceneId);
   if (!scene) {
     showMissingScene(sceneId);
     return;
-  }
-
-  if (pushHistory && game.scene) {
-    pushHistoryState();
   }
 
   game.scene = scene;
@@ -237,7 +260,7 @@ function goToScene(sceneId, pushHistory = true) {
   if (!scene.beats.length) {
     const nextScene = resolveNextScene(scene);
     if (nextScene) {
-      goToScene(nextScene, false);
+      goToScene(nextScene);
       return;
     }
   }
@@ -249,7 +272,6 @@ function nextBeat() {
   if (!game.scene) return;
 
   if (game.beatIndex < game.scene.beats.length - 1) {
-    pushHistoryState();
     game.beatIndex += 1;
     render();
     return;
@@ -268,21 +290,6 @@ function nextBeat() {
   els.speaker.textContent = "시스템";
   els.dialogue.textContent = "현재 샘플 데이터의 끝입니다.";
   els.next.disabled = true;
-}
-
-function previousBeat() {
-  const previous = game.history.pop();
-  if (!previous) return;
-
-  const scene = game.sceneMap.get(previous.sceneId);
-  if (!scene) return;
-
-  game.scene = scene;
-  game.beatIndex = previous.beatIndex;
-  game.state = structuredClone(previous.state);
-  game.backlog = structuredClone(previous.backlog);
-  game.lastLogKey = previous.lastLogKey;
-  render();
 }
 
 function render() {
@@ -307,7 +314,7 @@ function render() {
 }
 
 function renderBackground(backgroundId) {
-  const backgroundUrl = BACKGROUNDS[backgroundId] || BACKGROUNDS.cafe_hall_open;
+  const backgroundUrl = getBackgroundUrl(backgroundId);
   if (game.currentBackgroundUrl === backgroundUrl) return;
 
   const nextLayer = game.activeBgLayer === "a" ? els.bgB : els.bgA;
@@ -322,6 +329,14 @@ function renderBackground(backgroundId) {
     game.currentBackgroundUrl = backgroundUrl;
   };
   image.src = backgroundUrl;
+}
+
+function getBackgroundUrl(backgroundId) {
+  if (MOBILE_BACKGROUND_QUERY.matches && MOBILE_BACKGROUNDS[backgroundId]) {
+    return MOBILE_BACKGROUNDS[backgroundId];
+  }
+
+  return BACKGROUNDS[backgroundId] || BACKGROUNDS.cafe_hall_open;
 }
 
 function getBeatBackground(scene, beatIndex) {
@@ -479,10 +494,9 @@ function renderChoicesIfNeeded() {
 }
 
 function choose(choice) {
-  pushHistoryState();
   applyEffects(choice.effects || []);
   if (choice.next) {
-    goToScene(choice.next, false);
+    goToScene(choice.next);
   }
 }
 
@@ -504,16 +518,6 @@ function applyEffects(effects) {
       resetState();
     }
   }
-}
-
-function pushHistoryState() {
-  game.history.push({
-    sceneId: game.scene.id,
-    beatIndex: game.beatIndex,
-    state: structuredClone(game.state),
-    backlog: structuredClone(game.backlog),
-    lastLogKey: game.lastLogKey
-  });
 }
 
 function recordBacklog(beat) {
@@ -563,7 +567,6 @@ function loadGame() {
     game.state = structuredClone(save.state || game.data.state);
     game.backlog = structuredClone(save.backlog || []);
     game.lastLogKey = "";
-    game.history = [];
     render();
     showToast("불러왔습니다.");
   } catch (error) {
