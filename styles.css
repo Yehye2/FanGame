@@ -236,7 +236,7 @@ h1 span {
 }
 
 .status-panel span::after {
-  content: "♥";
+  content: "??;
   grid-column: 2;
   grid-row: 1;
   justify-self: end;
@@ -416,12 +416,16 @@ h1 span {
 .choice-button {
   width: 100%;
   min-height: 40px;
+  height: auto;
   padding: 8px 16px;
   color: var(--ink);
   text-align: left;
   background: rgba(255, 255, 255, 0.78);
   font-size: 15px;
   line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
 }
 
 .choice-button:hover,
@@ -613,6 +617,52 @@ h1 span {
     padding: 8px 4vw 210px;
   }
 
+  .stage.has-choices:not(.has-composite-bg) .character-row {
+    position: absolute;
+    left: 50%;
+    right: auto;
+    bottom: clamp(210px, 36dvh, 292px);
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: min(1120px, 148vw);
+    height: clamp(300px, 56dvh, 520px);
+    padding: 0;
+    transform: translateX(-50%);
+    overflow: hidden;
+  }
+
+  .stage.has-choices:not(.has-composite-bg) .standee {
+    flex: 0 0 27%;
+    min-height: 0;
+    max-height: none;
+    place-items: end center;
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .stage.has-choices:not(.has-composite-bg) .standee img {
+    width: min(42vw, 300px);
+    max-height: clamp(280px, 58dvh, 520px);
+  }
+
+  .stage.has-choices:not(.has-composite-bg) .standee.hyejin {
+    transform: translateX(28%) scale(1.04);
+  }
+
+  .stage.has-choices:not(.has-composite-bg) .standee.leni {
+    transform: translateX(9%) scale(1.08);
+  }
+
+  .stage.has-choices:not(.has-composite-bg) .standee.tia {
+    transform: translateX(-9%) scale(1.04);
+  }
+
+  .stage.has-choices:not(.has-composite-bg) .standee.vanya {
+    transform: translateX(-28%) scale(1.05);
+  }
+
   .standee {
     min-height: 340px;
     max-height: 70dvh;
@@ -661,15 +711,16 @@ h1 span {
   .choices {
     grid-template-columns: 1fr;
     gap: 6px;
-    max-height: 104px;
+    max-height: 116px;
     overflow: auto;
     padding-right: 2px;
   }
 
   .choice-button {
-    min-height: 34px;
+    min-height: 36px;
     padding: 7px 12px;
     font-size: 13px;
+    text-align: left;
   }
 
   .controls {
@@ -767,6 +818,37 @@ h1 span {
     padding: 0 0 186px;
   }
 
+  .stage.has-choices:not(.has-composite-bg) .character-row {
+    bottom: clamp(184px, 34dvh, 232px);
+    width: 154vw;
+    height: clamp(250px, 52dvh, 420px);
+  }
+
+  .stage.has-choices:not(.has-composite-bg) .standee {
+    flex-basis: 28%;
+  }
+
+  .stage.has-choices:not(.has-composite-bg) .standee img {
+    width: min(46vw, 220px);
+    max-height: clamp(238px, 52dvh, 390px);
+  }
+
+  .stage.has-choices:not(.has-composite-bg) .standee.hyejin {
+    transform: translateX(34%) scale(0.98);
+  }
+
+  .stage.has-choices:not(.has-composite-bg) .standee.leni {
+    transform: translateX(12%) scale(1.02);
+  }
+
+  .stage.has-choices:not(.has-composite-bg) .standee.tia {
+    transform: translateX(-12%) scale(0.99);
+  }
+
+  .stage.has-choices:not(.has-composite-bg) .standee.vanya {
+    transform: translateX(-34%) scale(1);
+  }
+
   .standee {
     min-height: 270px;
     max-height: 62dvh;
@@ -831,12 +913,12 @@ h1 span {
 
   .choices {
     gap: 5px;
-    max-height: 78px;
+    max-height: 92px;
   }
 
   .choice-button {
-    min-height: 30px;
-    padding: 5px 10px;
+    min-height: 34px;
+    padding: 7px 10px;
     font-size: 12px;
     line-height: 1.3;
   }
@@ -891,6 +973,21 @@ h1 span {
     padding-bottom: 130px;
   }
 
+  .stage.has-choices:not(.has-composite-bg) .character-row {
+    bottom: clamp(118px, 31dvh, 150px);
+    width: min(980px, 118vw);
+    height: clamp(190px, 58dvh, 310px);
+  }
+
+  .stage.has-choices:not(.has-composite-bg) .standee {
+    flex-basis: 24%;
+  }
+
+  .stage.has-choices:not(.has-composite-bg) .standee img {
+    width: min(25vw, 210px);
+    max-height: clamp(185px, 58dvh, 310px);
+  }
+
   .standee {
     min-height: 260px;
     max-height: 76dvh;
@@ -919,11 +1016,11 @@ h1 span {
 
   .choices {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    max-height: 58px;
+    max-height: 68px;
   }
 
   .choice-button {
-    min-height: 28px;
+    min-height: 30px;
   }
 
   .speaker-plate {

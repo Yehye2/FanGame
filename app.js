@@ -300,6 +300,7 @@ function render() {
   renderCharacterFocus(beat);
   els.sceneTitle.textContent = game.scene.title;
   els.choices.innerHTML = "";
+  els.stage.classList.remove("has-choices");
   els.next.disabled = false;
 
   if (!beat) {
@@ -341,6 +342,7 @@ function getBackgroundUrl(backgroundId) {
 
 function getBeatBackground(scene, beatIndex) {
   const isChoiceBeat = beatIndex === scene.beats.length - 1 && scene.choices?.length;
+  if (isChoiceBeat && MOBILE_BACKGROUND_QUERY.matches) return "scene_00_title";
   if (isChoiceBeat && scene.choiceBackground) return scene.choiceBackground;
   const beat = scene.beats[beatIndex];
   if (beat?.background) return beat.background;
@@ -491,6 +493,8 @@ function renderChoicesIfNeeded() {
     button.addEventListener("click", () => choose(choice));
     els.choices.append(button);
   }
+
+  els.stage.classList.toggle("has-choices", els.choices.children.length > 0);
 }
 
 function choose(choice) {
